@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identifikasi Kebutuhan Digitalisasi Pembelajaran</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js CDN for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* PDF specific tweaks */
+        .pdf-page {
+            background-color: white;
+            color: #1f2937;
+            padding: 24px;
+            font-family: 'Inter', sans-serif;
+        }
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md">
+                        <i class="fa-solid fa-chart-line text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Identifikasi Digitalisasi Pembelajaran</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Instrumen Pengimbasan Penguatan Digitalisasi Sekolah</p>
+                    </div>
+                </div>
+                <!-- Navigation Tabs -->
+                <nav class="flex space-x-1 sm:space-x-2">
+                    <button onclick="switchTab('survey')" id="tab-btn-survey" class="tab-btn active px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center space-x-1.5 bg-brand-50 text-brand-600">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Form Survei</span>
+                    </button>
+                    <button onclick="switchTab('result')" id="tab-btn-result" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        <span>Hasil & PDF</span>
+                    </button>
+                    <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Dashboard Publik</span>
+                    </button>
+                    <button onclick="switchTab('integration')" id="tab-btn-integration" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-code"></i>
+                        <span class="hidden md:inline">Integration & API</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Banner Endpoint / Mode Status -->
+        <div id="endpoint-status-bar" class="mb-6 bg-slate-900 text-slate-200 p-3.5 rounded-xl shadow flex flex-col sm:flex-row items-center justify-between text-xs space-y-2 sm:space-y-0">
+            <div class="flex items-center space-x-2">
+                <span id="mode-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium border border-emerald-500/30">Mode Demo Lokal</span>
+                <span class="text-slate-400">Data tersimpan di Browser (LocalStorage).</span>
+            </div>
+            <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+                <button onclick="switchTab('integration')" class="text-brand-300 hover:text-brand-200 underline font-medium">Pengaturan Apps Script API</button>
+            </div>
+        </div>
+
+        <!-- TAB 1: FORM SURVEI LIKERT -->
+        <section id="tab-survey" class="tab-content block">
+            <form id="survey-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                <!-- Identitas Responden -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="border-b border-slate-100 pb-4 mb-4">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-id-card text-brand-600"></i>
+                            <span>Identitas Responden</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Lengkapi data diri Anda sebelum mengisi instrumen identifikasi kebutuhan.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                            <input type="text" id="resp-name" required placeholder="Contoh: Budi Santoso, S.Pd." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran yang Diampu <span class="text-red-500">*</span></label>
+                            <input type="text" id="resp-subject" required placeholder="Contoh: Informatika / IPA" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Asal Sekolah <span class="text-red-500">*</span></label>
+                            <input type="text" id="resp-school" required placeholder="Contoh: SMP Negeri 1 Digital" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Petunjuk Pengisian -->
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start space-x-3 text-slate-700 text-xs">
+                    <i class="fa-solid fa-circle-info text-brand-600 text-lg mt-0.5"></i>
+                    <div>
+                        <span class="font-bold text-slate-900">Petunjuk Skala Likert (1 - 5):</span> Pilih nilai angka dari 1 sampai 5 sesuai dengan kondisi aktual di sekolah Anda.<br>
+                        <span class="font-semibold text-slate-800">1:</span> Sangat Tidak Setuju (STS) | <span class="font-semibold text-slate-800">2:</span> Tidak Setuju (TS) | <span class="font-semibold text-slate-800">3:</span> Cukup / Ragu-ragu (N) | <span class="font-semibold text-slate-800">4:</span> Setuju (S) | <span class="font-semibold text-slate-800">5:</span> Sangat Setuju (SS)
+                    </div>
+                </div>
+
+                <!-- Container Pertanyaan (Di-generate via JavaScript) -->
+                <div id="questions-container" class="space-y-6"></div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end pt-4">
+                    <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-500/30 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kirim & Lihat Hasil Analisis</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- TAB 2: HASIL INDIVIDUAL & PDF REPORT -->
+        <section id="tab-result" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Hasil Analisis & Laporan Kebutuhan</h2>
+                    <p class="text-xs text-slate-500">Laporan individual berdasarkan instrumen yang baru diisi.</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="switchTab('survey')" class="px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Isi Ulang Survei
+                    </button>
+                    <button onclick="exportToPDF()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Unduh Laporan PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Laporan PDF yang akan dicetak -->
+            <div id="pdf-report-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                <!-- Header PDF -->
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-brand-600 font-bold">Laporan Pengimbasan</span>
+                            <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">Identifikasi Kebutuhan Digitalisasi Pembelajaran</h1>
+                            <p class="text-xs text-slate-500 mt-1">Dokumen Rekomendasi Program Penguatan Digitalisasi Sekolah</p>
+                        </div>
+                        <div class="text-right text-xs text-slate-500">
+                            <p id="res-date" class="font-medium text-slate-700">-</p>
+                            <p class="text-[10px] text-slate-400">ID: <span id="res-id">REQ-000</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Responden -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <span class="text-slate-400 font-medium block">Nama Responden:</span>
+                        <span id="res-name" class="font-bold text-slate-800 text-sm">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-medium block">Mata Pelajaran:</span>
+                        <span id="res-subject" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-medium block">Asal Sekolah:</span>
+                        <span id="res-school" class="font-semibold text-slate-800">-</span>
+                    </div>
+                </div>
+
+                <!-- Score Overview Card -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl flex flex-col justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Skor Akumulasi Total</span>
+                        <div class="my-2">
+                            <span id="res-total-score" class="text-4xl font-extrabold text-brand-400">0</span>
+                            <span class="text-xs text-slate-400">/ 90 Poin</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400">Rerata Skala: <span id="res-avg-score" class="font-bold text-white">0.00</span></div>
+                    </div>
+
+                    <div id="level-card-bg" class="md:col-span-2 p-5 rounded-2xl border flex flex-col justify-between bg-blue-50 border-blue-200">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Kategori Kesiapan & Kebutuhan</span>
+                                <span id="res-level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-600 text-white">Level 1</span>
+                            </div>
+                            <h3 id="res-level-title" class="text-lg font-extrabold text-slate-900">Kebutuhan Tinggi (Tingkat Dasar / Asistensi Penuh)</h3>
+                            <p id="res-level-desc" class="text-xs text-slate-600 mt-1">Sekolah memerlukan fasilitas fisik dasar, peningkatan literasi digital pendidik dasar, serta pendampingan intensif secara langsung.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown Skor per Aspek -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check text-brand-600"></i>
+                        <span>Rincian Skor per Aspek Digitalisasi</span>
+                    </h3>
+                    <div id="aspect-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <!-- Transformed via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Matriks Rekomendasi Pengimbasan -->
+                <div class="border-t border-slate-200 pt-5">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center space-x-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>Rekomendasi Tindak Lanjut Pengimbasan</span>
+                    </h3>
+                    <div id="res-recommendations" class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-4 text-xs space-y-2 text-slate-700">
+                        <!-- Diisi JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Signature Footer for Export PDF -->
+                <div class="pt-8 mt-6 border-t border-slate-100 grid grid-cols-2 text-center text-xs text-slate-500">
+                    <div>
+                        <p class="mb-12">Petugas / Tim Pengimbas</p>
+                        <p class="font-bold text-slate-800 uppercase">( ____________________ )</p>
+                    </div>
+                    <div>
+                        <p class="mb-12">Responden Pendidik</p>
+                        <p id="signature-name" class="font-bold text-slate-800 uppercase">( ____________________ )</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DASHBOARD PUBLIK (DATA TERKUMPUL) -->
+        <section id="tab-dashboard" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Dashboard Hasil Survei Publik</h2>
+                    <p class="text-xs text-slate-500">Rekapitulasi data kesiapan digitalisasi pembelajaran dari seluruh responden.</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="loadResponsesData()" class="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-sm transition flex items-center space-x-1">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Refresh Data</span>
+                    </button>
+                    <button onclick="clearAllData()" class="px-3 py-2 text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition">
+                        Reset Data Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-brand-50 text-brand-600 rounded-xl">
+                        <i class="fa-solid fa-users text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-medium text-slate-500">Total Responden</span>
+                        <h4 id="dash-stat-total" class="text-2xl font-extrabold text-slate-900">0</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-red-50 text-red-600 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-medium text-slate-500">Level 1 (Kebutuhan Tinggi)</span>
+                        <h4 id="dash-stat-l1" class="text-2xl font-extrabold text-slate-900">0</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <i class="fa-solid fa-sliders text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-medium text-slate-500">Level 2 (Kebutuhan Sedang)</span>
+                        <h4 id="dash-stat-l2" class="text-2xl font-extrabold text-slate-900">0</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-circle-check text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-medium text-slate-500">Level 3 (Kebutuhan Rendah)</span>
+                        <h4 id="dash-stat-l3" class="text-2xl font-extrabold text-slate-900">0</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Controls & Filter -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+                <div class="flex items-center space-x-2 w-full md:w-auto">
+                    <div class="relative w-full md:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+                        <input type="text" id="dash-search" oninput="renderDashboardTable()" placeholder="Cari nama, sekolah, mapel..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
+                    <label class="font-semibold text-slate-600">Filter Level:</label>
+                    <select id="dash-filter-level" onchange="renderDashboardTable()" class="px-3 py-2 border border-slate-300 rounded-lg outline-none bg-white">
+                        <option value="ALL">Semua Level</option>
+                        <option value="Level 1">Level 1 (Tinggi)</option>
+                        <option value="Level 2">Level 2 (Sedang)</option>
+                        <option value="Level 3">Level 3 (Rendah)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabel Data Responden -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3.5">Tanggal</th>
+                                <th class="p-3.5">Responden</th>
+                                <th class="p-3.5">Sekolah</th>
+                                <th class="p-3.5">Mapel</th>
+                                <th class="p-3.5 text-center">Skor Total</th>
+                                <th class="p-3.5 text-center">Rerata</th>
+                                <th class="p-3.5">Level Kebutuhan</th>
+                                <th class="p-3.5 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-table-body" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="dash-empty-state" class="p-8 text-center hidden">
+                    <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-2"></i>
+                    <p class="text-sm font-medium text-slate-500">Belum ada data responden yang tersimpan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: GOOGLE APPS SCRIPT & GITHUB INTEGRATION GUIDE -->
+        <section id="tab-integration" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-brand-600"></i>
+                    <span>Integrasi Backend Google Apps Script & GitHub Pages</span>
+                </h2>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Aplikasi ini dirancang *standalone* (bisa dijalankan via GitHub Pages secara langsung). Untuk menyimpan data hasil survei responden secara terpusat dan publik ke Google Sheets, Anda dapat menghubungkan Web App URL dari **Google Apps Script**.
+                </p>
+
+                <!-- Input Config Apps Script Web App Endpoint -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Google Apps Script Web App Exec Endpoint URL:</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="gas-endpoint-url" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="flex-1 px-3.5 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none">
+                        <button onclick="saveGasEndpoint()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-lg transition">Simpan Endpoint</button>
+                        <button onclick="clearGasEndpoint()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-lg transition">Gunakan Mode Local Demo</button>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Jika dikosongkan, aplikasi akan berjalan menggunakan penyimpanan `LocalStorage` browser bawaan.</p>
+                </div>
+
+                <!-- Code Block GS -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800">Kode Google Apps Script (`Code.gs`):</span>
+                        <button onclick="copyGasCode()" class="text-xs text-brand-600 hover:underline font-semibold flex items-center space-x-1">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Salin Kode</span>
+                        </button>
+                    </div>
+                    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-[11px] overflow-x-auto font-mono leading-relaxed" id="gas-code-block">
+// Kode Google Apps Script (Code.gs)
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    
+    // Header jika sheet masih kosong
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Timestamp", "Nama Responden", "Mata Pelajaran", "Sekolah", 
+        "Skor Total", "Rerata", "Level Kebutuhan", "Detail Skor (JSON)"
+      ]);
+    }
+    
+    sheet.appendRow([
+      new Date(),
+      data.name,
+      data.subject,
+      data.school,
+      data.totalScore,
+      data.avgScore,
+      data.level,
+      JSON.stringify(data.scores)
+    ]);
+    
+    return ContentService.createTextOutput(JSON.stringify({result: "success"}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(error) {
+    return ContentService.createTextOutput(JSON.stringify({result: "error", error: error.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var rows = sheet.getDataRange().getValues();
+    var responses = [];
+    
+    for (var i = 1; i < rows.length; i++) {
+      responses.push({
+        timestamp: rows[i][0],
+        name: rows[i][1],
+        subject: rows[i][2],
+        school: rows[i][3],
+        totalScore: rows[i][4],
+        avgScore: rows[i][5],
+        level: rows[i][6],
+        scores: JSON.parse(rows[i][7] || "{}")
+      });
+    }
+    
+    return ContentService.createTextOutput(JSON.stringify({responses: responses}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(e) {
+    return ContentService.createTextOutput(JSON.stringify({responses: []}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+                    </pre>
+                </div>
+
+                <!-- Steps for Deployment -->
+                <div class="border-t border-slate-200 pt-4 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-800">Langkah Penyiapan di Google Sheets & GitHub:</h4>
+                    <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
+                        <li>Buat Spreadsheet baru di Google Sheets.</li>
+                        <li>Klik menu **Ekstensi > Apps Script**, lalu tempel kode `Code.gs` di atas.</li>
+                        <li>Klik **Terapkan (Deploy) > App Web Baru**. Atur *Who has access* ke **Anyone (Siapa Saja)**.</li>
+                        <li>Salin Web App URL hasil deployment dan tempelkan ke kolom input di atas.</li>
+                        <li>Unggah file `index.html` ini ke repositori **GitHub** dan aktifkan **GitHub Pages**.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            &copy; 2026 Instrumen Identifikasi Digitalisasi Pembelajaran &bull; Siap Diunggah ke GitHub Pages & Apps Script
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center space-x-2 transition-all opacity-0 pointer-events-none z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toast-msg">Pesan notifikasi</span>
+    </div>
+
+    <!-- JavaScript Data Logic -->
+    <script>
+        // Data Struktur 18 Indikator Pertanyaan Likert (6 Aspek)
+        const surveyQuestions = [
+            {
+                aspect: "1. Ketersediaan Perangkat (Hardware & Infrastructure)",
+                items: [
+                    { id: "q1", text: "1. Sekolah menyediakan perangkat komputer/laptop/tablet yang memadai untuk mendukung proses pembelajaran." },
+                    { id: "q2", text: "2. Perangkat pendukung seperti proyektor, smart TV, atau sound system di setiap kelas dapat berfungsi dengan baik." },
+                    { id: "q3", text: "3. Sarana pengisian daya (charging station) dan fasilitas kelistrikan di ruang kelas aman serta mencukupi." }
+                ]
+            },
+            {
+                aspect: "2. Konektivitas & Jaringan (Connectivity)",
+                items: [
+                    { id: "q4", text: "4. Jaringan Wi-Fi sekolah memiliki kapasitas bandwidth yang stabil di ruang guru dan seluruh kelas." },
+                    { id: "q5", text: "5. Sekolah memiliki solusi cadangan (backup network atau server offline) saat terjadi gangguan koneksi internet." },
+                    { id: "q6", text: "6. Akses jaringan internet dapat digunakan secara bersamaan tanpa penurunan performa yang signifikan." }
+                ]
+            },
+            {
+                aspect: "3. Kompetensi Pendidik (Digital Skills & Pedagogy)",
+                items: [
+                    { id: "q7", text: "7. Pendidik terampil mengoperasikan perangkat digital dasar dan aplikasi perkantoran/pembelajaran." },
+                    { id: "q8", text: "8. Pendidik mampu mengintegrasikan teknologi ke dalam rancangan pembelajaran (perencanaan, materi, dan asesmen)." },
+                    { id: "q9", text: "9. Pendidik secara mandiri atau berkolaborasi aktif mengembangkan keterampilan digitalnya." }
+                ]
+            },
+            {
+                aspect: "4. Platform yang Digunakan (Platforms & Tools)",
+                items: [
+                    { id: "q10", text: "10. Sekolah menerapkan Learning Management System (LMS) atau platform resmi (seperti PMM/Google Classroom/Moodle) secara konsisten." },
+                    { id: "q11", text: "11. Pendidik memanfaatkan aplikasi asesmen digital (seperti Google Forms atau Quizizz) untuk evaluasi belajar." },
+                    { id: "q12", text: "12. Platform digital yang digunakan memudahkan komunikasi dan penyimpanan dokumen pembelajaran secara terpusat." }
+                ]
+            },
+            {
+                aspect: "5. Media Pembelajaran (Learning Media)",
+                items: [
+                    { id: "q13", text: "13. Pendidik memanfaatkan berbagai bentuk media interaktif (video, simulasi, visual block, atau gamifikasi) saat mengajar." },
+                    { id: "q14", text: "14. Media pembelajaran digital yang digunakan mudah diakses siswa melalui berbagai jenis perangkat (termasuk smartphone)." },
+                    { id: "q15", text: "15. Tersedia materi/media pembelajaran digital yang fleksibel dan dapat diakses secara offline saat kuota/jaringan terbatas." }
+                ]
+            },
+            {
+                aspect: "6. Kebutuhan Belajar Peserta Didik (Learner Needs)",
+                items: [
+                    { id: "q16", text: "16. Peserta didik memiliki akses perangkat mandiri atau pendampingan yang memadai saat belajar di rumah." },
+                    { id: "q17", text: "17. Penggunaan media digital meningkatkan kemandirian dan keterlibatan aktif peserta didik dalam belajar." },
+                    { id: "q18", text: "18. Hambatan teknis atau keterbatasan kuota peserta didik terakomodasi dengan baik oleh strategi pembelajaran sekolah." }
+                ]
+            }
+        ];
+
+        // Seed Initial Dummy Data for Public Dashboard
+        const initialSeedResponses = [
+            {
+                id: "REQ-101",
+                timestamp: "2026-03-24 09:15",
+                name: "Dewi Lestari, S.Pd.",
+                subject: "Bahasa Indonesia",
+                school: "SMP Negeri 1 Merdeka",
+                totalScore: 35,
+                avgScore: 1.94,
+                level: "Level 1",
+                scores: { q1:2, q2:2, q3:2, q4:1, q5:1, q6:2, q7:3, q8:2, q9:2, q10:2, q11:2, q12:2, q13:2, q14:2, q15:2, q16:2, q17:2, q18:2 }
+            },
+            {
+                id: "REQ-102",
+                timestamp: "2026-03-24 10:30",
+                name: "Ahmad Rifai, M.Pd.",
+                subject: "Matematika",
+                school: "SMA Negeri 2 Maju",
+                totalScore: 58,
+                avgScore: 3.22,
+                level: "Level 2",
+                scores: { q1:3, q2:3, q3:4, q4:3, q5:2, q6:3, q7:4, q8:3, q9:4, q10:4, q11:4, q12:3, q13:3, q14:3, q15:3, q16:3, q17:3, q18:3 }
+            },
+            {
+                id: "REQ-103",
+                timestamp: "2026-03-24 11:45",
+                name: "Rina Wijaya, S.Kom.",
+                subject: "Informatika",
+                school: "SMK Cendekia Digital",
+                totalScore: 78,
+                avgScore: 4.33,
+                level: "Level 3",
+                scores: { q1:5, q2:4, q3:4, q4:4, q5:4, q6:4, q7:5, q8:4, q9:5, q10:4, q11:5, q12:4, q13:4, q14:4, q15:4, q16:4, q17:5, q18:4 }
+            }
+        ];
+
+        let currentActiveResult = null;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSurveyQuestions();
+            initLocalStorageData();
+            loadResponsesData();
+            checkGasEndpointStatus();
+        });
+
+        // Render Form Questions Dynamically
+        function renderSurveyQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            surveyQuestions.forEach((group, index) => {
+                const aspectCard = document.createElement('div');
+                aspectCard.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4';
+                
+                let questionsHtml = group.items.map(item => `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                        <p class="text-xs font-semibold text-slate-800 leading-relaxed">${item.text}</p>
+                        <div class="grid grid-cols-5 gap-1 sm:gap-2 text-center text-xs">
+                            ${[1, 2, 3, 4, 5].map(val => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="${item.id}" value="${val}" required class="peer hidden">
+                                    <div class="py-2.5 rounded-lg border border-slate-300 peer-checked:bg-brand-600 peer-checked:text-white peer-checked:border-brand-600 font-bold text-slate-700 bg-white hover:bg-slate-100 transition shadow-sm">
+                                        ${val}
+                                    </div>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                aspectCard.innerHTML = `
+                    <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center space-x-2">
+                        <span class="bg-brand-100 text-brand-700 px-2.5 py-0.5 rounded-md text-xs font-extrabold">${index + 1}</span>
+                        <span>${group.aspect}</span>
+                    </h3>
+                    <div class="space-y-3">${questionsHtml}</div>
+                `;
+                container.appendChild(aspectCard);
+            });
+        }
+
+        // Handle Form Submit
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('resp-name').value.trim();
+            const subject = document.getElementById('resp-subject').value.trim();
+            const school = document.getElementById('resp-school').value.trim();
+
+            const scores = {};
+            let totalScore = 0;
+
+            for (let i = 1; i <= 18; i++) {
+                const qId = 'q' + i;
+                const val = parseInt(document.querySelector(`input[name="${qId}"]:checked`)?.value || 0);
+                scores[qId] = val;
+                totalScore += val;
+            }
+
+            const avgScore = parseFloat((totalScore / 18).toFixed(2));
+            
+            // Determine Level
+            let level = "";
+            let levelTitle = "";
+            let levelDesc = "";
+
+            if (totalScore <= 41) {
+                level = "Level 1";
+                levelTitle = "Level 1: Kebutuhan Tinggi (Tingkat Dasar / Asistensi Penuh)";
+                levelDesc = "Sarana fisik/jaringan sangat terbatas, kompetensi digital guru berada pada tahap awal, dan penggunaan media digital belum konsisten.";
+            } else if (totalScore <= 65) {
+                level = "Level 2";
+                levelTitle = "Level 2: Kebutuhan Sedang (Tingkat Menengah / Penguatan & Pendampingan)";
+                levelDesc = "Infrastruktur dasar sudah tersedia, guru terbiasa dengan platform umum, namun integrasi pedagogis dan variasi media interaktif belum optimal.";
+            } else {
+                level = "Level 3";
+                levelTitle = "Level 3: Kebutuhan Rendah (Tingkat Lanjut / Mandiri & Inovasi)";
+                levelDesc = "Infrastruktur sangat siap, guru memiliki literasi digital tinggi, dan lingkungan belajar berbasis teknologi sudah berjalan mandiri.";
+            }
+
+            const record = {
+                id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
+                timestamp: new Date().toLocaleString('id-ID'),
+                name,
+                subject,
+                school,
+                totalScore,
+                avgScore,
+                level,
+                levelTitle,
+                levelDesc,
+                scores
+            };
+
+            currentActiveResult = record;
+
+            // Save Data Locally or Remote Apps Script
+            saveResult(record);
+
+            // Display Results in UI
+            displayIndividualResult(record);
+            switchTab('result');
+            showToast("Survei berhasil dikirim & dianalisis!", "success");
+        }
+
+        // Save Result Logic
+        function saveResult(record) {
+            // Save to LocalStorage
+            const stored = JSON.parse(localStorage.getItem('digital_survey_responses') || '[]');
+            stored.unshift(record);
+            localStorage.setItem('digital_survey_responses', JSON.stringify(stored));
+
+            // Sync with Apps Script if Endpoint exists
+            const gasUrl = localStorage.getItem('gas_endpoint_url');
+            if (gasUrl) {
+                fetch(gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(record)
+                }).catch(err => console.error("GAS Sync error:", err));
+            }
+        }
+
+        // Display Individual Result Details
+        function displayIndividualResult(record) {
+            document.getElementById('res-id').innerText = record.id;
+            document.getElementById('res-date').innerText = record.timestamp;
+            document.getElementById('res-name').innerText = record.name;
+            document.getElementById('res-subject').innerText = record.subject;
+            document.getElementById('res-school').innerText = record.school;
+            document.getElementById('signature-name').innerText = `( ${record.name} )`;
+
+            document.getElementById('res-total-score').innerText = record.totalScore;
+            document.getElementById('res-avg-score').innerText = record.avgScore.toFixed(2);
+
+            const badge = document.getElementById('res-level-badge');
+            const cardBg = document.getElementById('level-card-bg');
+            badge.innerText = record.level;
+            document.getElementById('res-level-title').innerText = record.levelTitle;
+            document.getElementById('res-level-desc').innerText = record.levelDesc;
+
+            if (record.level === 'Level 1') {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-600 text-white";
+                cardBg.className = "md:col-span-2 p-5 rounded-2xl border flex flex-col justify-between bg-red-50 border-red-200";
+            } else if (record.level === 'Level 2') {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white";
+                cardBg.className = "md:col-span-2 p-5 rounded-2xl border flex flex-col justify-between bg-amber-50 border-amber-200";
+            } else {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white";
+                cardBg.className = "md:col-span-2 p-5 rounded-2xl border flex flex-col justify-between bg-emerald-50 border-emerald-200";
+            }
+
+            // Render Aspect Breakdown
+            const breakdownContainer = document.getElementById('aspect-breakdown-list');
+            breakdownContainer.innerHTML = '';
+
+            surveyQuestions.forEach((group, idx) => {
+                let aspectSum = 0;
+                group.items.forEach(item => {
+                    aspectSum += (record.scores[item.id] || 0);
+                });
+                const aspectAvg = (aspectSum / 3).toFixed(2);
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center";
+                itemDiv.innerHTML = `
+                    <div class="pr-2">
+                        <span class="font-bold text-slate-800 block">${group.aspect}</span>
+                        <span class="text-[10px] text-slate-500">Skor: ${aspectSum} / 15</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-extrabold text-brand-600 text-sm">${aspectAvg}</span>
+                    </div>
+                `;
+                breakdownContainer.appendChild(itemDiv);
+            });
+
+            // Render Recommendations
+            const recoContainer = document.getElementById('res-recommendations');
+            if (record.level === 'Level 1') {
+                recoContainer.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1">Rekomendasi Strategi Pengimbasan Level 1:</div>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><strong>Digitalisasi Unplugged & Alternatif Luring:</strong> Gunakan aplikasi offline-first (Moodle server lokal / media terunduh) untuk menyiasati jaringan terbatas.</li>
+                        <li><strong>Pelatihan Literasi Digital Dasar:</strong> Pendampingan operasional dasar perangkat, aplikasi presentasi sederhana, dan asesmen siap pakai.</li>
+                        <li><strong>Pendampingan Intensif (Mentoring):</strong> Pendampingan one-on-one atau kelompok kecil untuk membangun kepercayaan diri guru.</li>
+                    </ul>
+                `;
+            } else if (record.level === 'Level 2') {
+                recoContainer.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1">Rekomendasi Strategi Pengimbasan Level 2:</div>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><strong>Pengayaan Media & Gamifikasi Interaktif:</strong> Pelatihan konten interaktif (Quizizz, Canva, Wordwall) & optimalisasi fitur LMS.</li>
+                        <li><strong>Integrasi Kerangka TPACK:</strong> Pendampingan perancangan modul ajar yang memadukan teknologi dengan active learning.</li>
+                        <li><strong>Komunitas Belajar Internal:</strong> Pembentukan kelompok diskusi sejenis (peer-learning) untuk berbagi praktik baik.</li>
+                    </ul>
+                `;
+            } else {
+                recoContainer.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1">Rekomendasi Strategi Pengimbasan Level 3:</div>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><strong>Inovasi Pembelajaran & Kolegium Pengimbas:</strong> Mendorong guru menjadi co-facilitator / pengimbas bagi sekolah lain.</li>
+                        <li><strong>Pengembangan Media Mandiri & Analisis Data:</strong> Pembuatan media interaktif berbasis web statis/Google Apps Script.</li>
+                        <li><strong>Model Blended Learning Berkelanjutan:</strong> Optimalisasi strategi flipped classroom dan repositori media digital sekolah.</li>
+                    </ul>
+                `;
+            }
+        }
+
+        // Export PDF
+        function exportToPDF() {
+            if (!currentActiveResult) {
+                showToast("Tidak ada data hasil untuk dicetak PDF.", "error");
+                return;
+            }
+
+            const element = document.getElementById('pdf-report-container');
+            const opt = {
+                margin:       [0.4, 0.4, 0.4, 0.4],
+                filename:     `Laporan-Digitalisasi-${currentActiveResult.name.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            showToast("Sedang membuat file PDF...", "info");
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast("PDF berhasil diunduh!", "success");
+            }).catch(err => {
+                showToast("Gagal mengunduh PDF.", "error");
+            });
+        }
+
+        // Public Dashboard Data Logic
+        function initLocalStorageData() {
+            if (!localStorage.getItem('digital_survey_responses')) {
+                localStorage.setItem('digital_survey_responses', JSON.stringify(initialSeedResponses));
+            }
+        }
+
+        function loadResponsesData() {
+            const data = JSON.parse(localStorage.getItem('digital_survey_responses') || '[]');
+            updateDashboardStats(data);
+            renderDashboardTable();
+        }
+
+        function updateDashboardStats(data) {
+            document.getElementById('dash-stat-total').innerText = data.length;
+            document.getElementById('dash-stat-l1').innerText = data.filter(d => d.level === 'Level 1').length;
+            document.getElementById('dash-stat-l2').innerText = data.filter(d => d.level === 'Level 2').length;
+            document.getElementById('dash-stat-l3').innerText = data.filter(d => d.level === 'Level 3').length;
+        }
+
+        function renderDashboardTable() {
+            const data = JSON.parse(localStorage.getItem('digital_survey_responses') || '[]');
+            const search = document.getElementById('dash-search').value.toLowerCase();
+            const filterLevel = document.getElementById('dash-filter-level').value;
+
+            const tbody = document.getElementById('dash-table-body');
+            const emptyState = document.getElementById('dash-empty-state');
+            tbody.innerHTML = '';
+
+            const filtered = data.filter(item => {
+                const matchQuery = item.name.toLowerCase().includes(search) || 
+                                   item.school.toLowerCase().includes(search) || 
+                                   item.subject.toLowerCase().includes(search);
+                const matchLevel = (filterLevel === 'ALL' || item.level === filterLevel);
+                return matchQuery && matchLevel;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition";
+                
+                let badgeClass = "bg-red-100 text-red-700 border-red-200";
+                if (item.level === 'Level 2') badgeClass = "bg-amber-100 text-amber-700 border-amber-200";
+                if (item.level === 'Level 3') badgeClass = "bg-emerald-100 text-emerald-700 border-emerald-200";
+
+                tr.innerHTML = `
+                    <td class="p-3.5 text-slate-500">${item.timestamp}</td>
+                    <td class="p-3.5 font-bold text-slate-800">${item.name}</td>
+                    <td class="p-3.5 text-slate-600">${item.school}</td>
+                    <td class="p-3.5 text-slate-600">${item.subject}</td>
+                    <td class="p-3.5 text-center font-extrabold text-slate-900">${item.totalScore} / 90</td>
+                    <td class="p-3.5 text-center font-bold text-brand-600">${item.avgScore.toFixed(2)}</td>
+                    <td class="p-3.5">
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border ${badgeClass}">
+                            ${item.level}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <button onclick='viewSavedResult(${JSON.stringify(item)})' class="px-2.5 py-1 bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold rounded text-xs transition">
+                            Lihat Laporan
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function viewSavedResult(record) {
+            currentActiveResult = record;
+            displayIndividualResult(record);
+            switchTab('result');
+        }
+
+        function clearAllData() {
+            if (confirm("Apakah Anda yakin ingin mengosongkan data survei demo di browser?")) {
+                localStorage.setItem('digital_survey_responses', JSON.stringify([]));
+                loadResponsesData();
+                showToast("Data demo berhasil dibersihkan.", "info");
+            }
+        }
+
+        // Configuration & Apps Script Logic
+        function saveGasEndpoint() {
+            const url = document.getElementById('gas-endpoint-url').value.trim();
+            if (!url) {
+                showToast("Masukkan URL endpoint Apps Script yang valid.", "error");
+                return;
+            }
+            localStorage.setItem('gas_endpoint_url', url);
+            checkGasEndpointStatus();
+            showToast("Endpoint Apps Script berhasil disimpan!", "success");
+        }
+
+        function clearGasEndpoint() {
+            localStorage.removeItem('gas_endpoint_url');
+            document.getElementById('gas-endpoint-url').value = '';
+            checkGasEndpointStatus();
+            showToast("Kembali menggunakan mode Local Demo.", "info");
+        }
+
+        function checkGasEndpointStatus() {
+            const url = localStorage.getItem('gas_endpoint_url');
+            const badge = document.getElementById('mode-badge');
+            const input = document.getElementById('gas-endpoint-url');
+
+            if (url) {
+                badge.className = "px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 font-medium border border-brand-500/30";
+                badge.innerText = "Mode Online (Apps Script Active)";
+                if (input) input.value = url;
+            } else {
+                badge.className = "px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium border border-emerald-500/30";
+                badge.innerText = "Mode Demo Lokal";
+            }
+        }
+
+        function copyGasCode() {
+            const code = document.getElementById('gas-code-block').innerText;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("Kode Google Apps Script disalin ke clipboard!", "success");
+        }
+
+        // Navigation Tabs UI
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active', 'bg-brand-50', 'text-brand-600');
+                el.classList.add('text-slate-600');
+            });
+
+            const activeTabContent = document.getElementById(`tab-${tabName}`);
+            const activeTabBtn = document.getElementById(`tab-btn-${tabName}`);
+
+            if (activeTabContent) activeTabContent.classList.remove('hidden');
+            if (activeTabBtn) {
+                activeTabBtn.classList.add('active', 'bg-brand-50', 'text-brand-600');
+                activeTabBtn.classList.remove('text-slate-600');
+            }
+
+            if (tabName === 'dashboard') {
+                loadResponsesData();
+            }
+        }
+
+        // Toast Helper
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            if (type === 'error') {
+                toastIcon.className = "fa-solid fa-circle-xmark text-red-400 text-sm";
+            } else if (type === 'info') {
+                toastIcon.className = "fa-solid fa-circle-info text-blue-400 text-sm";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-sm";
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
